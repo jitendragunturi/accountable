@@ -1,1 +1,1 @@
-The intent for the MVP is agreed (`docs/intent.md`). Next is the spec. No code has been written yet.
+The intent for the MVP is agreed (`docs/intent.md`). The spec is agreed (`docs/spec.md`), with its concerns decided. Next are the mockups. No code has been written yet.
