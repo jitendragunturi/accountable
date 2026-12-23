@@ -1,1 +1,1 @@
-The intent for the MVP is agreed (`docs/intent.md`). The spec is agreed (`docs/spec.md`), with its concerns decided. Next are the mockups. No code has been written yet.
+The intent for the MVP is agreed (`docs/intent.md`). The spec is agreed (`docs/spec.md`), with its concerns decided. Three mockups of the dashboard and pipeline are in `docs/mockups/`. Mockup B, Harbor, is chosen and recorded in the spec. Next is the plan. No code has been written yet.

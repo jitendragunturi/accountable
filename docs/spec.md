@@ -172,7 +172,9 @@ Everything the intent rules out. Also: undoing a delete, selecting several rows 
 | Use | Color |
 | --- | --- |
 | Page | `#F0F4F5` |
-| Panels and cards | White, 12px rounded corners, no outline, a very soft shadow |
+| Panels and cards | White, 16px rounded corners (13px on pipeline cards), no outline, a very soft shadow |
+| Sidebar, the dashboard's top panel and the pipeline's totals | Midnight `#073B4C`, with white figures and Sea Mist `#CDD8DB` text |
+| Overdue follow-up row | Pale Raspberry `#FDEBF0` |
 | Text | Midnight `#073B4C` |
 | Quieter text | `#4A6A76` |
 | Main button | Sea Green `#06D6A0`, Midnight text |
@@ -189,7 +191,7 @@ Everything the intent rules out. Also: undoing a delete, selecting several rows 
 | Won | Dark Sea Green `#04785A` | White | `#04785A` |
 | Lost | Gray `#8FA3AA` | Midnight | `#4A6A76` |
 
-A stage looks the same everywhere: a colored dot beside its name in Midnight. Contact statuses do the same, with Marigold for Lead, Cerulean for Qualified and Sea Green for Customer. Charts with a single series use Sea Green for revenue and Cerulean for deals won. Pale colors such as Marigold don't stand out on white, so chart values are always labelled in Midnight.
+A stage keeps the same color everywhere, always with its name. On the dashboard's open pipeline and the board's column headings it's a solid block of the stage's fill. The Negotiation column heading uses Dark Cerulean `#0D6A89`, because its text is small. In tables, forms and record pages, a stage is a colored dot beside its name in Midnight. Contact statuses are dots too, with Marigold for Lead, Cerulean for Qualified and Sea Green for Customer. Charts with a single series use Sea Green for revenue and Cerulean for deals won. Pale colors such as Marigold don't stand out on white, so chart values are always labelled in Midnight.
 
 **Avoid** colored edges on one side of a panel, a line across the top of the page, and gradients, apart from at most a faint one under the line chart.
 
@@ -199,25 +201,37 @@ A stage looks the same everywhere: a colored dot beside its name in Midnight. Co
 
 A sidebar on the left holds the Accountable name and the five sections. The rest of the screen is the page: a title, its main action at the top right, then its panels.
 
-The dashboard's order of importance, for the mockups to interpret:
+**Chosen mockup: B, Harbor**, on December 23, 2026. See `docs/mockups/b-harbor.html`, with screenshots in `b-harbor-dashboard.png` and `b-harbor-pipeline.png`. The app should match it.
+
+Why B:
+
+- It makes the strongest first impression, and the intent asks for a visually stunning dashboard.
+- Revenue and the open pipeline read at a glance, and overdue follow-ups stand out.
+- Solid stage colors tie the dashboard and the board together.
+
+A (Daylight) was calmer but plainer. C (Worklist) put the day's follow-ups first, at the cost of impact.
 
 ```
 +----------+------------------------------------------------------+
-| Account- |  Dashboard                                           |
-| able     |  [Revenue won] [Deals won] [Open pipeline] [Expected]|
-|          |                                                      |
-| Dashboard|  [Revenue won by month: line     ] [Follow-ups      ]|
-| Organiz- |  [                               ] [ overdue        ]|
-|  ations  |  [Deals won by month: bars       ] [ today, upcoming]|
+| Account- |  Dashboard                                [Add deal] |
+| able     |  [Revenue won this month  | Revenue won by month    ]|
+|          |  [deals won, open, expected|       (line)           ]|
+| Dashboard|                                                      |
+| Organiz- |  Open pipeline                                       |
+|  ations  |  [New     ] [Qualified ] [Proposal  ] [Negotiation  ]|
 | Contacts |                                                      |
-| Deals    |  [Open pipeline by stage] [Sales funnel]             |
-| Pipeline |  [Recent activity                                   ]|
+| Deals    |  [Follow-ups            ] [Sales funnel             ]|
+| Pipeline |  [                      ] [Deals won by month: bars ]|
+|          |  [Recent activity                                   ]|
+| tagline  |                                                      |
 +----------+------------------------------------------------------+
 ```
 
-The final look is chosen from three mockups and recorded here.
+- **Dashboard:** one Midnight panel holds the four headline figures and the line chart, with revenue won this month the largest figure on the page. The open pipeline is four solid blocks, each with its number of deals, value and expected revenue. The funnel is drawn as a funnel, each slice as wide as its value.
+- **Pipeline:** a Midnight strip shows the board's totals. Each column has a solid heading with a "+" button, labelled "Add deal" for screen readers and on hover. Cards lead with the deal's value.
+- **Tagline:** "Every customer, in one place", in Instrument Serif at the foot of the sidebar.
 
-**Chosen mockup:** not chosen yet.
+The mockup only covers these two screens. The tables, record pages and forms follow the same style.
 
 ### Behavior
 
