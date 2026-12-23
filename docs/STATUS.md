@@ -1,1 +1,1 @@
-The project has not yet started.
+The intent for the MVP is agreed (`docs/intent.md`). Next is the spec. No code has been written yet.
