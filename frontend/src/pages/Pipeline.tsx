@@ -27,9 +27,9 @@ const CardBody = memo(
           </span>
           {isLate(deal) && <Badge>Late</Badge>}
         </div>
-        <h3 className="mt-2 leading-tight font-semibold break-words">{deal.name}</h3>
-        <p className="text-quiet text-[13px]">{deal.organization_name ?? 'No organization'}</p>
-        <div className="num text-quiet mt-2 flex justify-between gap-2 text-xs">
+        <h3 className="mt-[9px] leading-tight font-semibold break-words">{deal.name}</h3>
+        <p className="text-quiet text-[13px] leading-[22px]">{deal.organization_name ?? 'No organization'}</p>
+        <div className="num text-quiet mt-[9px] flex justify-between gap-2 text-xs leading-[1.45]">
           <span>{deal.close_date ? formatDate(deal.close_date) : 'No date'}</span>
           <span>{deal.probability}%</span>
         </div>
@@ -56,7 +56,7 @@ const Card = memo(function Card({ deal, index }: { deal: Deal; index: number }) 
             if (event.key === 'Enter' && !event.defaultPrevented && !snapshot.isDragging) open()
           }}
           className={cn(
-            'shadow-panel hover:shadow-lift mb-2.5 cursor-grab rounded-[13px] bg-white px-3.5 py-3',
+            'shadow-panel hover:shadow-lift mb-[9px] cursor-grab rounded-[13px] bg-white px-3.5 py-[13px]',
             snapshot.isDragging && 'shadow-lift cursor-grabbing',
           )}
         >
@@ -79,15 +79,15 @@ const Column = memo(function Column(props: {
     <section aria-label={stage} className="flex min-h-0 flex-col">
       <header
         className={cn(
-          'relative min-h-26 rounded-[14px] px-3 py-3 min-[1400px]:px-3.5',
+          'relative min-h-26 rounded-[14px] px-3 pt-[13px] pb-3 min-[1400px]:px-3.5',
           // The heading's text is small, so Negotiation takes the darker blue
           stage === 'Negotiation' ? 'bg-cerulean-ink text-white' : STAGE_BLOCK[stage],
         )}
       >
         {/* One line even at 1280 wide, so the columns' cards stay level */}
-        <h2 className="text-[14.5px] leading-6 font-bold whitespace-nowrap min-[1400px]:text-[17px]">
+        <h2 className="text-[14.5px] leading-[26px] font-[650] tracking-[-0.02em] whitespace-nowrap min-[1440px]:text-lg">
           {stage}{' '}
-          <span className="num text-xs font-medium min-[1400px]:ml-0.5 min-[1400px]:text-[15px]">
+          <span className="num text-xs font-medium min-[1440px]:ml-[5px] min-[1440px]:text-[15px]">
             {count}
           </span>
         </h2>
@@ -96,13 +96,13 @@ const Column = memo(function Column(props: {
           aria-label={`Add deal in ${stage}`}
           title="Add deal"
           onClick={() => props.onAdd(stage)}
-          className="text-ink absolute top-2.5 right-2 grid size-7 place-items-center rounded-[9px] bg-white min-[1400px]:right-2.5 min-[1400px]:size-7.5"
+          className="text-ink absolute top-2.5 right-2 grid size-7 place-items-center rounded-[9px] bg-white min-[1400px]:top-[11px] min-[1400px]:right-2.5 min-[1400px]:size-7.5"
         >
           <Plus size={17} aria-hidden />
         </button>
-        <p className="num mt-1 text-[18.7px] font-bold">{money(value)}</p>
+        <p className="num mt-[5px] text-[18.7px] font-bold">{money(value)}</p>
         {isOpen(stage) && (
-          <p className="text-xs font-medium whitespace-nowrap min-[1400px]:text-sm">
+          <p className="mt-0.5 text-xs font-medium whitespace-nowrap min-[1400px]:text-sm">
             <span className="num min-[1400px]:text-[13.5px]">{money(expected)}</span> expected
           </p>
         )}
@@ -112,7 +112,7 @@ const Column = memo(function Column(props: {
           <div
             ref={provided.innerRef}
             {...provided.droppableProps}
-            className="min-h-0 flex-1 overflow-y-auto pt-2.5 pb-3 [scrollbar-width:thin]"
+            className="min-h-0 flex-1 overflow-y-auto pt-2.5 pb-3.5 [scrollbar-width:thin]"
           >
             {deals.map((deal, index) => (
               <Card key={deal.id} deal={deal} index={index} />
@@ -166,7 +166,6 @@ export function Pipeline() {
         title="Pipeline"
         action={
           <Button onClick={() => setAdding('New')}>
-            <Plus size={16} aria-hidden />
             Add deal
           </Button>
         }
@@ -180,7 +179,7 @@ export function Pipeline() {
           <div
             role="group"
             aria-label="Open deals"
-            className="bg-ink mb-3.5 flex flex-wrap items-center gap-x-12 gap-y-1 rounded-2xl px-6 py-3.5 text-white"
+            className="bg-ink mb-3.5 flex flex-wrap items-center gap-x-12 gap-y-1 rounded-2xl px-6 py-[15px] text-white"
           >
             <Total value={money(open.value)} label="open value" />
             <Total value={money(open.expected)} label="expected revenue" />

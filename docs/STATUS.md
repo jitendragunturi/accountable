@@ -14,6 +14,12 @@ Your data is kept in `data/accountable.db`.
 
 The MVP in `docs/spec.md` is built, following all eight phases of `docs/plan.md`, with mockup B.
 
+The dashboard and pipeline were compared with mockup B at 1440px wide and the differences fixed. Kept on purpose:
+
+- Board columns show a thin scrollbar, so it's clear they scroll
+- Board headings are smaller below 1440px, so they stay clear of the "+" button
+- The figures and names are the app's own sample data
+
 ## Not checked
 
 - Windows and Linux

@@ -32,7 +32,7 @@ export const Empty = ({ title, children }: { title: string; children?: ReactNode
 )
 
 export const PageHeader = ({ title, action }: { title: string; action?: ReactNode }) => (
-  <header className="mb-4 flex min-h-10 items-center justify-between">
+  <header className="mb-[18px] flex min-h-10 items-center justify-between">
     <h1 className="text-[32px] font-bold tracking-[-0.04em]">{title}</h1>
     {action}
   </header>

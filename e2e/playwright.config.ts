@@ -8,6 +8,8 @@ export default defineConfig({
   // One database is shared, so tests run one at a time
   workers: 1,
   fullyParallel: false,
+  // A stray `.only` would skip every other test and still pass
+  forbidOnly: true,
   reporter: [['list']],
   use: {
     ...devices['Desktop Chrome'],

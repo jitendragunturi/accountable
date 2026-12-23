@@ -13,7 +13,7 @@ const button = cva(
         ghost: 'text-quiet hover:bg-page hover:text-ink',
       },
       size: {
-        normal: 'h-10 px-4',
+        normal: 'h-[42px] px-4 text-[15px]',
         small: 'h-8 px-3',
         icon: 'size-8',
       },

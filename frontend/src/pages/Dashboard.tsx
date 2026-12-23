@@ -1,7 +1,6 @@
-import { Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { DealsWonChart, FunnelFigure, RevenueChart } from '@/components/dashboard/charts'
+import { DealsWonChart, FunnelFigure, periodOf, RevenueChart } from '@/components/dashboard/charts'
 import { FollowUps } from '@/components/dashboard/FollowUps'
 import { DealForm } from '@/components/forms/DealForm'
 import { LoadError, Loading, PageHeader, Panel } from '@/components/states'
@@ -39,7 +38,7 @@ function Headline({ data }: { data: Figures }) {
     >
       <div>
         <Link to={WON_DEALS} className="group block">
-          <span className="text-mist block text-sm group-hover:underline">Revenue won this month</span>
+          <span className="text-mist block text-sm leading-[22px] group-hover:underline">Revenue won this month</span>
           <span className="num mt-2.5 mb-2 block text-[40px] leading-none font-semibold tracking-[-0.07em] min-[1400px]:text-[50px]">
             {money(data.this_month.revenue)}
           </span>
@@ -47,7 +46,7 @@ function Headline({ data }: { data: Figures }) {
             <span className="num">{money(data.last_month.revenue)}</span> last month
           </span>
         </Link>
-        <div className="mt-7 grid gap-[18px]">
+        <div className="mt-[30px] grid gap-[18px]">
           <Figure
             to={WON_DEALS}
             label="Deals won this month"
@@ -73,7 +72,7 @@ function Headline({ data }: { data: Figures }) {
         </div>
       </div>
       <div className="min-w-0">
-        <h2 className="text-mist pl-13 text-sm">Revenue won by month</h2>
+        <h2 className="text-mist pl-13 text-sm">Revenue won by month, {periodOf(data.months)}</h2>
         <RevenueChart months={data.months} />
       </div>
     </section>
@@ -83,8 +82,8 @@ function Headline({ data }: { data: Figures }) {
 function OpenPipeline({ data }: { data: Figures }) {
   return (
     <section aria-label="Open pipeline">
-      <div className="mt-6 flex items-baseline gap-3">
-        <h2 className="text-lg font-bold">Open pipeline</h2>
+      <div className="mt-[26px] flex items-baseline gap-3">
+        <h2 className="panel-title">Open pipeline</h2>
         <p className="text-quiet text-sm">
           <span className="num">{money(data.open.value)}</span> in <Deals count={data.open.count} />
         </p>
@@ -122,7 +121,7 @@ function Card(props: { title: string; sub?: string; className?: string; children
       aria-label={props.title}
       className={cn('shadow-panel rounded-2xl bg-white px-6 py-[22px]', props.className)}
     >
-      <h2 className="text-lg font-bold">{props.title}</h2>
+      <h2 className="panel-title">{props.title}</h2>
       {props.sub && <p className="text-quiet text-sm">{props.sub}</p>}
       {props.children}
     </section>
@@ -136,11 +135,11 @@ function Recent({ entries }: { entries: Figures['recent'] }) {
       {entries.map((entry) => (
         <li
           key={`${entry.kind}-${entry.id}`}
-          className="flex break-inside-avoid items-center gap-3.5 py-1.5"
+          className="flex break-inside-avoid items-center gap-3.5 py-[7px]"
         >
           <EntryIcon entry={entry} />
           <div className="min-w-0 flex-1">
-            <p className="truncate leading-tight font-medium" title={entry.description}>
+            <p className="truncate leading-[1.3] font-[550]" title={entry.description}>
               {entry.description}
             </p>
             <Link
@@ -167,7 +166,6 @@ export function Dashboard() {
         title="Dashboard"
         action={
           <Button onClick={() => setAdding(true)}>
-            <Plus size={16} aria-hidden />
             Add deal
           </Button>
         }
@@ -188,7 +186,7 @@ export function Dashboard() {
               <Card title="Sales funnel" sub="Value of all deals that reached each stage">
                 <FunnelFigure funnel={data.funnel} />
               </Card>
-              <Card title="Deals won" sub="By month">
+              <Card title="Deals won" sub={`By month, ${periodOf(data.months)}`}>
                 <DealsWonChart months={data.months} />
               </Card>
             </div>

@@ -61,6 +61,13 @@
   }
 }
 
+/* A panel's heading */
+@utility panel-title {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
 @utility num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

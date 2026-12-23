@@ -20,6 +20,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // A stray `.only` would skip every other test and still pass
+    allowOnly: false,
     setupFiles: ['./src/test-setup.ts'],
   },
 })

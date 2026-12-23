@@ -68,7 +68,7 @@ export function Section(props: { title: string; action?: ReactNode; children: Re
   return (
     <section aria-label={props.title} className="shadow-panel rounded-2xl bg-white p-6">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{props.title}</h2>
+        <h2 className="panel-title">{props.title}</h2>
         {props.action}
       </div>
       {props.children}

@@ -1,5 +1,4 @@
 import { createColumnHelper } from '@tanstack/react-table'
-import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { compareText, DataTable, tableFeatureSet } from '@/components/DataTable'
@@ -140,7 +139,6 @@ export function Contacts() {
         title="Contacts"
         action={
           <Button onClick={() => setEditing('new')}>
-            <Plus size={16} aria-hidden />
             Add contact
           </Button>
         }

@@ -26,7 +26,7 @@ export function EntryIcon({ entry }: { entry: TimelineEntry }) {
       )}
       title={label}
     >
-      <Icon size={17} aria-hidden />
+      <Icon size={17} strokeWidth={1.8} aria-hidden />
       <span className="sr-only">{label}</span>
     </span>
   )
@@ -66,7 +66,7 @@ export function Timeline({ kind, id }: Props) {
 
   return (
     <section aria-label="Timeline" className="shadow-panel rounded-2xl bg-white p-6">
-      <h2 className="mb-3 text-lg font-bold">Timeline</h2>
+      <h2 className="panel-title mb-3">Timeline</h2>
       <ActivityForm
         key={formNumber}
         link={kind === 'contacts' ? { contact_id: id } : { deal_id: id }}
