@@ -12,7 +12,7 @@ Your data is kept in `data/accountable.db`.
 
 ## Done
 
-The MVP in `docs/spec.md` is built, following all eight phases of `docs/plan.md`, with mockup B.
+The MVP is built, with mockup B. `docs/spec.md` describes the product as it stands. Each change's intent and plan are in `docs/changes/<branch name>/`.
 
 The dashboard and pipeline were compared with mockup B at 1440px wide and the differences fixed. Kept on purpose:
 
@@ -30,8 +30,4 @@ The dashboard and pipeline were compared with mockup B at 1440px wide and the di
 
 - With 1,000 deals, the board pauses for about 0.15 s after a card is dropped
 - "Revenue won" and "Deals won" on the dashboard link to all won deals, newest first, as the deals table has no month filter
-- A change to the structure of the database needs `npm run seed`, which erases records. An upgrade path is needed before real data has to survive one
-
-## Readings of the spec
-
-- Winning a deal doesn't move up the furthest open stage it reached, so undoing a mistaken drag to Won leaves the funnel as it was
+- Nothing upgrades the database when its structure changes, and `npm run seed` doesn't either. An upgrade path is needed before real data has to survive one
