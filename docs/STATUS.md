@@ -12,7 +12,7 @@ Your data is kept in `data/accountable.db`.
 
 ## Done
 
-The MVP is built, with mockup B. `docs/spec.md` describes the product as it stands. Each change's intent and plan are in `docs/changes/<branch name>/`.
+The MVP is built, with mockup B. `docs/spec.md` describes the product as it stands. Each change's intent and plan are in `docs/changes/<branch name>/`. Code is written and reviewed against `docs/STANDARDS.md`.
 
 The dashboard and pipeline were compared with mockup B at 1440px wide and the differences fixed. Kept on purpose:
 
