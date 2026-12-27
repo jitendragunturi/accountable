@@ -18,6 +18,8 @@ The MVP is built, with mockup B. `docs/spec.md` describes the product as it stan
 
 `npm run check` enforces formatting, lint, complexity, types, secrets and 80% unit test coverage. It was added with fixes for what it found and for problems from the review: the backend now checks the host name, very large record numbers no longer crash it, the Stage control on a deal saves only a deliberate choice, and form errors with no field are shown.
 
+Three hooks are in place: a lefthook pre-commit hook, and Claude Code hooks that run `npm run check:quick` when a turn ends and refuse edits to `.env`. `docs/spec.md` says what each does.
+
 The dashboard and pipeline were compared with mockup B at 1440px wide and the differences fixed. Kept on purpose:
 
 - Board columns show a thin scrollbar, so it's clear they scroll

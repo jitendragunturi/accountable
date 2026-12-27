@@ -1,0 +1,22 @@
+# Runs on `git commit`: formats what's staged, then lint, types and secrets.
+# Tests are left out to keep it quick; `npm run check` runs them.
+pre-commit:
+  jobs:
+    - name: format with Prettier
+      run: npx --no-install prettier --write --ignore-unknown {staged_files}
+      glob: ['frontend/*', 'frontend/**', 'e2e/*', 'e2e/**', 'scripts/*', 'scripts/**', 'eslint.config.js']
+      stage_fixed: true
+    - name: format with ruff
+      run: uv run ruff format {staged_files}
+      glob: ['backend/*.py', 'backend/**/*.py', 'e2e/*.py']
+      stage_fixed: true
+    - name: ESLint
+      run: npm run -s lint:frontend
+    - name: ruff check
+      run: npm run -s lint:backend
+    - name: tsc
+      run: npm run -s typecheck -w frontend
+    - name: ty
+      run: npm run -s typecheck:backend
+    - name: gitleaks
+      run: gitleaks git --pre-commit --staged --redact --no-banner .

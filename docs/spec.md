@@ -321,3 +321,13 @@ A missing record gives 404. A broken rule gives 422, with the field and a plain 
 | `npm run format` | Fixes the formatting |
 
 Node.js and uv have to be installed already, and the first start needs the internet to download libraries. The end-to-end tests also need Google Chrome, and the checks need gitleaks.
+
+### Hooks
+
+| When | What happens |
+| --- | --- |
+| `git commit` | lefthook formats the staged files, then runs lint, types and gitleaks on the staged changes. A failure stops the commit. No tests. `npm install` sets the hook up |
+| A coding agent's turn ends | `npm run check:quick` runs. A failure is sent back to the agent once, then it may stop |
+| A coding agent edits a file or runs a command | It's refused if the file is a `.env`, or the command names one |
+
+The last two are for Claude Code (`.claude/settings.json`, `scripts/hooks/`). The `.env` check goes by name, so a command that reaches the file another way, such as with a wildcard, gets past it.

@@ -21,6 +21,14 @@ Run `npm run check` before calling a piece of work finished. It checks formattin
 - `npm run check:quick`: the same without the end-to-end tests, for use while working
 - `npm run format`: fixes the formatting
 
+Hooks run some of this for you:
+
+- On `git commit`, the staged files are formatted, then lint, types and gitleaks run (`lefthook.yml`). No tests
+- When a coding agent's turn ends, `npm run check:quick` runs. A failure comes back once, to be fixed
+- A coding agent may not edit `.env`. Ask the user to change it
+
+The last two are set up for Claude Code, in `.claude/settings.json` and `scripts/hooks/`.
+
 ## Testing
 
 `npm test` runs all the unit and end-to-end tests and fails if any of them fail, or if unit test coverage of the backend or frontend is under 80%. It uses its own ports and database, so the app can stay open.
