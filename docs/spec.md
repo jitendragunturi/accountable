@@ -322,6 +322,10 @@ A missing record gives 404. A broken rule gives 422, with the field and a plain 
 
 Node.js and uv have to be installed already, and the first start needs the internet to download libraries. The end-to-end tests also need Google Chrome, and the checks need gitleaks.
 
+### CI
+
+GitHub Actions runs one job, `check`, on every push to any branch (`.github/workflows/ci.yml`). It first looks for secrets in the files and history with gitleaks, so a leak fails the run straight away. Then it runs `npm run check` on Linux, with the runner's Google Chrome. If it fails, the Playwright report is kept with the run for 7 days. It uses no secrets.
+
 ### Hooks
 
 | When | What happens |

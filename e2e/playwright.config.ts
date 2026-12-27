@@ -10,7 +10,10 @@ export default defineConfig({
   fullyParallel: false,
   // A stray `.only` would skip every other test and still pass
   forbidOnly: true,
-  reporter: [['list']],
+  // CI also writes a report, which it uploads if the run fails
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }]]
+    : [['list']],
   use: {
     ...devices['Desktop Chrome'],
     channel: 'chrome',

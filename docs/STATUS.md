@@ -20,6 +20,8 @@ The MVP is built, with mockup B. `docs/spec.md` describes the product as it stan
 
 Three hooks are in place: a lefthook pre-commit hook, and Claude Code hooks that run `npm run check:quick` when a turn ends and refuse edits to `.env`. `docs/spec.md` says what each does.
 
+CI is set up in `.github/workflows/ci.yml`: every push runs gitleaks and then `npm run check`.
+
 The dashboard and pipeline were compared with mockup B at 1440px wide and the differences fixed. Kept on purpose:
 
 - Board columns show a thin scrollbar, so it's clear they scroll
@@ -28,6 +30,7 @@ The dashboard and pipeline were compared with mockup B at 1440px wide and the di
 
 ## Not checked
 
+- The CI workflow on GitHub itself: it has been rehearsed on a Mac, from a fresh clone, but hasn't run yet
 - Windows and Linux
 - Safari, Firefox and Edge
 - Use by a real salesperson
