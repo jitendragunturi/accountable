@@ -62,13 +62,19 @@ test('sorts from the column headings, and keeps the sort after a refresh', async
   expect(await names(page).allTextContents()).toEqual(await sorted())
 
   await page.getByRole('button', { name: 'Name' }).click()
-  await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending')
+  await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  )
   expect(await names(page).allTextContents()).toEqual((await sorted()).reverse())
 
   await page.getByRole('button', { name: 'Open value' }).click()
   await page.getByRole('button', { name: 'Open value' }).click()
   await page.reload()
-  await expect(page.getByRole('columnheader', { name: 'Open value' })).toHaveAttribute('aria-sort', 'descending')
+  await expect(page.getByRole('columnheader', { name: 'Open value' })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  )
   const values = await page.locator('tbody tr td:nth-child(6)').allTextContents()
   const amounts = values.map((value) => Number(value.replace(/[$,]/g, '')))
   expect(amounts).toEqual([...amounts].sort((a, b) => b - a))
@@ -94,7 +100,9 @@ test('edits an organization', async ({ page }) => {
 
 test('deletes after saying what will happen', async ({ page, request }) => {
   const all = await (await request.get('/api/organizations')).json()
-  const target = all.find((o: { contact_count: number; deal_count: number }) => o.contact_count > 1 && o.deal_count > 1)
+  const target = all.find(
+    (o: { contact_count: number; deal_count: number }) => o.contact_count > 1 && o.deal_count > 1,
+  )
   await page.goto('/organizations')
   await page.getByRole('button', { name: `Delete ${target.name}` }).click()
   const dialog = page.getByRole('alertdialog', { name: `Delete ${target.name}?` })

@@ -5,13 +5,12 @@ import { DeleteDialog } from '@/components/DeleteDialog'
 import { DealForm } from '@/components/forms/DealForm'
 import { Badge } from '@/components/labels'
 import { Details, RecordHeader, RecordRoute, Section } from '@/components/record'
+import { StageMenu } from '@/components/StageMenu'
 import { Timeline } from '@/components/Timeline'
-import { NativeSelect } from '@/components/ui/field'
-import { cn } from '@/lib/cn'
 import { dealDeletion } from '@/lib/deleteWording'
 import { formatDate, isLate, money } from '@/lib/format'
 import { useChange, useDeal } from '@/lib/queries'
-import { STAGE_DOT, STAGES } from '@/lib/stages'
+import type { Stage } from '@/lib/stages'
 import type { Deal } from '@/lib/types'
 
 function View({ deal }: { deal: Deal }) {
@@ -25,7 +24,7 @@ function View({ deal }: { deal: Deal }) {
     </Link>
   )
 
-  function moveTo(stage: string) {
+  function moveTo(stage: Stage) {
     change.mutate(
       { path: `/deals/${deal.id}`, method: 'PATCH', body: { stage } },
       {
@@ -46,26 +45,7 @@ function View({ deal }: { deal: Deal }) {
         <Section title="Details">
           <Details
             items={[
-              [
-                'Stage',
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden
-                    className={cn('size-2.5 shrink-0 rounded-full', STAGE_DOT[deal.stage])}
-                  />
-                  <NativeSelect
-                    aria-label="Stage"
-                    className="h-9"
-                    value={deal.stage}
-                    disabled={change.isPending}
-                    onChange={(event) => moveTo(event.target.value)}
-                  >
-                    {STAGES.map((stage) => (
-                      <option key={stage}>{stage}</option>
-                    ))}
-                  </NativeSelect>
-                </span>,
-              ],
+              ['Stage', <StageMenu stage={deal.stage} busy={change.isPending} onChange={moveTo} />],
               ['Value', <span className="num">{money(deal.value)}</span>],
               ['Probability', <span className="num">{deal.probability}%</span>],
               [

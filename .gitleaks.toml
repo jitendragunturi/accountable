@@ -1,0 +1,8 @@
+title = "Accountable"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, which holds secrets on purpose"
+paths = ['''^\.env$''']

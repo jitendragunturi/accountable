@@ -47,7 +47,8 @@ function Tip({ text, figure }: { text: string; figure?: string }) {
 }
 
 /** Names a month in full, saying so if it isn't over yet */
-const monthSoFar = (month: string, current: boolean) => `${monthLabel(month, true)}${current ? ' so far' : ''}`
+const monthSoFar = (month: string, current: boolean) =>
+  `${monthLabel(month, true)}${current ? ' so far' : ''}`
 
 /** What a chart shows, for screen readers */
 const Summary = ({ title, lines }: { title: string; lines: string[] }) => (
@@ -113,7 +114,12 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               const month = payload?.[0]?.payload as (typeof data)[number] | undefined
               return (
                 active &&
-                month && <Tip text={monthSoFar(month.month, month.index === last)} figure={money(month.revenue)} />
+                month && (
+                  <Tip
+                    text={monthSoFar(month.month, month.index === last)}
+                    figure={money(month.revenue)}
+                  />
+                )
               )
             }}
           />
@@ -129,8 +135,21 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
             dot={({ cx, cy, index }) =>
               index === last ? (
                 <g key={index}>
-                  <circle cx={cx} cy={cy} r={6} fill="var(--color-green)" stroke="var(--color-ink)" strokeWidth={2} />
-                  <text x={Number(cx) + 8} y={Number(cy) - 14} textAnchor="end" fill="#fff" className="num text-xs font-semibold">
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={6}
+                    fill="var(--color-green)"
+                    stroke="var(--color-ink)"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x={Number(cx) + 8}
+                    y={Number(cy) - 14}
+                    textAnchor="end"
+                    fill="#fff"
+                    className="num text-xs font-semibold"
+                  >
                     {money(data[last].revenue)}
                   </text>
                 </g>
@@ -254,7 +273,10 @@ export function FunnelFigure({ funnel }: { funnel: Dashboard['funnel'] }) {
               <Tooltip
                 content={({ active, payload }) => {
                   const level = payload?.[0]?.payload as (typeof data)[number] | undefined
-                  return active && level && <Tip text={`${plural(level.count)} reached ${level.stage}`} />
+                  return (
+                    active &&
+                    level && <Tip text={`${plural(level.count)} reached ${level.stage}`} />
+                  )
                 }}
               />
             </FunnelChart>

@@ -11,7 +11,9 @@ def board(api):
 
 
 def column(api, stage):
-    cards = sorted((d for d in api.get("/deals") if d["stage"] == stage), key=lambda d: d["position"])
+    cards = sorted(
+        (d for d in api.get("/deals") if d["stage"] == stage), key=lambda d: d["position"]
+    )
     assert [d["position"] for d in cards] == list(range(len(cards))), "positions count from 0"
     return "".join(d["name"] for d in cards)
 

@@ -18,6 +18,9 @@ from backend import clock
 
 metadata = MetaData()
 
+# SQLite raises an error for any larger number
+LARGEST_ID = 2**63 - 1
+
 
 def _common() -> list[Column]:
     return [

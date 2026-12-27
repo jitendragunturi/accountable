@@ -85,7 +85,10 @@ export function Timeline({ kind, id }: Props) {
       ) : (
         <ul className="mt-4">
           {data.map((entry) => (
-            <li key={`${entry.kind}-${entry.id}`} className="border-hair flex gap-3.5 border-t py-3">
+            <li
+              key={`${entry.kind}-${entry.id}`}
+              className="border-hair flex gap-3.5 border-t py-3"
+            >
               <EntryIcon entry={entry} />
               <div className="min-w-0 flex-1">
                 <p className="font-medium break-words whitespace-pre-line">{entry.description}</p>
@@ -101,7 +104,11 @@ export function Timeline({ kind, id }: Props) {
                 {entry.kind === 'activity' && entry.follow_up_date && (
                   <div className="mt-1 flex items-center gap-3">
                     <FollowUpNote date={entry.follow_up_date} done={entry.done} />
-                    <Button variant="ghost" size="small" onClick={() => setDone(entry, !entry.done)}>
+                    <Button
+                      variant="ghost"
+                      size="small"
+                      onClick={() => setDone(entry, !entry.done)}
+                    >
                       {entry.done ? 'Mark not done' : 'Mark done'}
                     </Button>
                   </div>

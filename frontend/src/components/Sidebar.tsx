@@ -28,7 +28,9 @@ export function Sidebar() {
   return (
     <aside className="bg-ink text-mist px-3.5">
       <div className="sticky top-0 flex h-screen flex-col py-[30px]">
-        <div className="px-3 pb-7 text-[22px] font-bold tracking-[-0.03em] text-white">Accountable</div>
+        <div className="px-3 pb-7 text-[22px] font-bold tracking-[-0.03em] text-white">
+          Accountable
+        </div>
         <nav aria-label="Sections" className="flex flex-col gap-1">
           {sections.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -37,7 +39,9 @@ export function Sidebar() {
               end={to === '/'}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-[10px] px-3 py-[11px] ${
-                  isActive ? 'bg-green text-ink font-semibold' : 'hover:bg-sidebar-hover font-medium'
+                  isActive
+                    ? 'bg-green text-ink font-semibold'
+                    : 'hover:bg-sidebar-hover font-medium'
                 }`
               }
             >
@@ -46,7 +50,9 @@ export function Sidebar() {
             </NavLink>
           ))}
         </nav>
-        <p className="mt-auto px-3 font-serif text-[21px] leading-[1.15] italic">Every customer, in one place</p>
+        <p className="mt-auto px-3 font-serif text-[21px] leading-[1.15] italic">
+          Every customer, in one place
+        </p>
       </div>
     </aside>
   )

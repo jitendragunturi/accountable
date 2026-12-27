@@ -18,7 +18,10 @@ function show() {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { onClose, save: () => userEvent.click(screen.getByRole('button', { name: 'Add organization' })) }
+  return {
+    onClose,
+    save: () => userEvent.click(screen.getByRole('button', { name: 'Add organization' })),
+  }
 }
 
 test('says how to fix a blank name, beside the field', async () => {
@@ -29,13 +32,18 @@ test('says how to fix a blank name, beside the field', async () => {
   await save()
   const name = screen.getByLabelText('Name')
   expect(name.getAttribute('aria-invalid')).toBe('true')
-  expect(document.getElementById(name.getAttribute('aria-describedby')!)?.textContent).toBe('Enter a name')
+  expect(document.getElementById(name.getAttribute('aria-describedby')!)?.textContent).toBe(
+    'Enter a name',
+  )
   expect(request).not.toHaveBeenCalled()
 })
 
 test("shows the server's message beside its field", async () => {
   vi.stubGlobal('fetch', async () =>
-    Response.json({ errors: [{ field: 'website', message: 'Check the website' }] }, { status: 422 }),
+    Response.json(
+      { errors: [{ field: 'website', message: 'Check the website' }] },
+      { status: 422 },
+    ),
   )
   const { save, onClose } = show()
   await userEvent.type(screen.getByLabelText('Name'), 'Acme')

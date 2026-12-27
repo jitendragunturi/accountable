@@ -8,10 +8,23 @@ import type { Deal } from './types'
 const today = '2026-12-23'
 
 const deal = (id: number, stage: Stage, position: number, value = 1000, probability = 10) =>
-  ({ id, stage, position, value, probability, close_date: '2027-01-10', expected_close_date: '2027-01-10' }) as Deal
+  ({
+    id,
+    stage,
+    position,
+    value,
+    probability,
+    close_date: '2027-01-10',
+    expected_close_date: '2027-01-10',
+  }) as Deal
 
 // New holds 1, 2, 3 top to bottom; Qualified holds 4
-const board = [deal(1, 'New', 0), deal(2, 'New', 1), deal(3, 'New', 2), deal(4, 'Qualified', 0, 3000, 25)]
+const board = [
+  deal(1, 'New', 0),
+  deal(2, 'New', 1),
+  deal(3, 'New', 2),
+  deal(4, 'Qualified', 0, 3000, 25),
+]
 
 const ids = (deals: Deal[], stage: Stage) => columnsOf(deals)[stage].map((d) => d.id)
 
@@ -51,7 +64,11 @@ test.each([
   expect(ids(result.deals, 'New')).toEqual([1, 3])
   expect(result.beforeId).toBe(beforeId)
   const moved = result.deals.find((d) => d.id === 2)!
-  expect([moved.stage, moved.probability, moved.close_date]).toEqual(['Qualified', 25, '2027-01-10'])
+  expect([moved.stage, moved.probability, moved.close_date]).toEqual([
+    'Qualified',
+    25,
+    '2027-01-10',
+  ])
 })
 
 test('winning takes today as the close date, and reopening brings the old one back', () => {

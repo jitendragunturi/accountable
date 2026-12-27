@@ -2,6 +2,7 @@
 
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
@@ -73,9 +74,7 @@ def test_open_deals_late_and_coming(data):
 
 def test_follow_ups_overdue_today_and_coming(data):
     today = clock.today()
-    due = [
-        a["follow_up_date"] for a in data["activities"] if a["follow_up_date"] and not a["done"]
-    ]
+    due = [a["follow_up_date"] for a in data["activities"] if a["follow_up_date"] and not a["done"]]
     assert any(day < today for day in due)
     assert today in due
     assert any(today < day <= today + timedelta(days=14) for day in due)
@@ -92,7 +91,7 @@ def test_history_matches_each_deal(data):
             continue
         assert steps[0]["from_stage"] == "New"
         assert steps[-1]["to_stage"] == deal["stage"]
-        for earlier, later in zip(steps, steps[1:], strict=False):
+        for earlier, later in pairwise(steps):
             assert earlier["to_stage"] == later["from_stage"]
         reached = ["New"] + [s["to_stage"] for s in steps if s["to_stage"] in OPEN_STAGES]
         assert deal["furthest_stage"] == max(reached, key=OPEN_STAGES.index)

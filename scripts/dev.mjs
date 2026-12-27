@@ -86,7 +86,18 @@ async function waitFor(port) {
 
 start(
   python,
-  ['-m', 'uvicorn', '--factory', 'backend.main:create_app', '--host', host, '--port', String(apiPort), '--log-level', 'warning'],
+  [
+    '-m',
+    'uvicorn',
+    '--factory',
+    'backend.main:create_app',
+    '--host',
+    host,
+    '--port',
+    String(apiPort),
+    '--log-level',
+    'warning',
+  ],
   root,
 )
 // The frontend starts once the backend answers, so no early request fails

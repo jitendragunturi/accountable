@@ -43,7 +43,10 @@ const router = createBrowserRouter([
 
 // The server is on this computer, so failing again straight away is the likely result of a retry
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false, networkMode: 'always' }, mutations: { networkMode: 'always' } },
+  defaultOptions: {
+    queries: { retry: false, networkMode: 'always' },
+    mutations: { networkMode: 'always' },
+  },
 })
 
 export function App() {

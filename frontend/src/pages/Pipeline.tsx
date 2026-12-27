@@ -28,7 +28,9 @@ const CardBody = memo(
           {isLate(deal) && <Badge>Late</Badge>}
         </div>
         <h3 className="mt-[9px] leading-tight font-semibold break-words">{deal.name}</h3>
-        <p className="text-quiet text-[13px] leading-[22px]">{deal.organization_name ?? 'No organization'}</p>
+        <p className="text-quiet text-[13px] leading-[22px]">
+          {deal.organization_name ?? 'No organization'}
+        </p>
         <div className="num text-quiet mt-[9px] flex justify-between gap-2 text-xs leading-[1.45]">
           <span>{deal.close_date ? formatDate(deal.close_date) : 'No date'}</span>
           <span>{deal.probability}%</span>
@@ -46,10 +48,13 @@ const Card = memo(function Card({ deal, index }: { deal: Deal; index: number }) 
   return (
     <Draggable draggableId={String(deal.id)} index={index}>
       {(provided, snapshot) => (
-        <article
+        <div
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
+          // The library sets these too. Written out, it's plain that a card is a control
+          role="button"
+          tabIndex={0}
           onClick={open}
           onKeyDown={(event) => {
             // Space picks a card up; Enter opens it, unless it's being carried
@@ -61,7 +66,7 @@ const Card = memo(function Card({ deal, index }: { deal: Deal; index: number }) 
           )}
         >
           <CardBody deal={deal} />
-        </article>
+        </div>
       )}
     </Draggable>
   )
@@ -164,11 +169,7 @@ export function Pipeline() {
     <div className="-mb-8 flex h-[calc(100vh-24px)] flex-col">
       <PageHeader
         title="Pipeline"
-        action={
-          <Button onClick={() => setAdding('New')}>
-            Add deal
-          </Button>
-        }
+        action={<Button onClick={() => setAdding('New')}>Add deal</Button>}
       />
       {!deals ? (
         <Panel>
@@ -183,7 +184,7 @@ export function Pipeline() {
           >
             <Total value={money(open.value)} label="open value" />
             <Total value={money(open.expected)} label="expected revenue" />
-            <Total value={open.count} label="open deals" />
+            <Total value={open.count} label={open.count === 1 ? 'open deal' : 'open deals'} />
           </div>
           {deals.length === 0 && (
             <p className="text-quiet mb-3">No deals yet. Add one with any "+" button below.</p>

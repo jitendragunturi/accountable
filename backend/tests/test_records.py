@@ -81,6 +81,13 @@ def test_activity_dates_cannot_be_in_the_future(api, set_time):
     assert api.activity(contact_id=contact)["happened_at"] == "2026-06-10T12:00:00Z"
 
 
+@pytest.mark.parametrize("moment", ["0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"])
+def test_a_time_past_the_ends_of_the_calendar_is_refused(api, moment):
+    body = {"type": "Call", "description": "x", "contact_id": api.contact()["id"]}
+    problems = api.refused("POST", "/activities", **body, happened_at=moment)
+    assert problems == {"happened_at": "Enter a date and time"}
+
+
 def test_an_activity_has_exactly_one_link(api):
     deal = api.deal(contact_id=api.contact()["id"])
     for links in [{}, {"contact_id": 1, "deal_id": deal["id"]}]:
@@ -91,9 +98,10 @@ def test_an_activity_has_exactly_one_link(api):
 
 
 def test_links_must_point_at_records_that_exist(api):
-    assert "no longer exists" in api.refused("POST", "/contacts", name="A", organization_id=9)[
-        "organization_id"
-    ]
+    assert (
+        "no longer exists"
+        in api.refused("POST", "/contacts", name="A", organization_id=9)["organization_id"]
+    )
     assert api.client.get("/api/contacts/9").status_code == 404
     assert api.client.delete("/api/deals/9").status_code == 404
 
@@ -122,9 +130,9 @@ def test_an_organization_cannot_be_removed_from_a_deal_by_hand(api):
 
 def test_a_change_that_fails_leaves_nothing_behind(api):
     engine = api.client.app.state.engine
-    with pytest.raises(ZeroDivisionError), db.write(engine) as conn:
+    with pytest.raises(InterruptedError), db.write(engine) as conn:
         conn.execute(insert(organizations).values(name="Half done"))
-        1 / 0
+        raise InterruptedError
     with engine.connect() as conn:
         assert conn.execute(select(organizations)).first() is None
 
@@ -147,3 +155,23 @@ def test_lists_carry_names_and_counts(api):
     detail = api.get(f"/organizations/{org}")
     assert (len(detail["contacts"]), len(detail["deals"])) == (1, 2)
     assert len(api.get(f"/contacts/{contact}")["deals"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("path", "field", "message"),
+    [
+        ("/contacts", "status", "Choose Lead, Qualified or Customer"),
+        ("/deals", "stage", "Choose a stage"),
+        ("/deals", "value", "Enter a whole number of dollars, 0 or more"),
+        ("/deals", "probability", "Enter a whole number from 0 to 100"),
+        ("/activities", "type", "Choose Note, Call or Email"),
+        ("/activities", "description", "Enter a description"),
+        ("/activities", "happened_at", "Enter a date and time"),
+        ("/activities", "done", "Check this value"),
+    ],
+)
+def test_an_edit_cannot_clear_a_required_field(api, path, field, message):
+    contact = api.contact()["id"]
+    api.deal("D", contact_id=contact)
+    api.activity(contact_id=contact)
+    assert api.refused("PATCH", f"{path}/1", **{field: None}) == {field: message}

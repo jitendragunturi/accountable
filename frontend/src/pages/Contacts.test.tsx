@@ -21,7 +21,11 @@ const contact = (id: number, name: string, status: string) => ({
 
 test('filters by status, each with a count', async () => {
   vi.stubGlobal('fetch', async () =>
-    Response.json([contact(1, 'Ada', 'Lead'), contact(2, 'Bo', 'Customer'), contact(3, 'Cy', 'Lead')]),
+    Response.json([
+      contact(1, 'Ada', 'Lead'),
+      contact(2, 'Bo', 'Customer'),
+      contact(3, 'Cy', 'Lead'),
+    ]),
   )
   const router = createMemoryRouter([{ path: '/', element: <Contacts /> }])
   render(

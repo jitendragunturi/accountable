@@ -32,8 +32,7 @@ export const tableFeatureSet = tableFeatures({
   paginatedRowModel: createPaginatedRowModel(),
 })
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Column<T extends RowData> = ColumnDef<typeof tableFeatureSet, T, any>
+export type Column<T extends RowData> = ColumnDef<typeof tableFeatureSet, T, unknown>
 
 const collator = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true })
 
@@ -97,7 +96,8 @@ export function DataTable<T extends RowData>(props: Props<T>) {
 
   const needle = search.trim().toLowerCase()
   const matching = needle
-    ? rows.filter((row) => searchText(row).some((text) => text?.toLowerCase().includes(needle))).length
+    ? rows.filter((row) => searchText(row).some((text) => text?.toLowerCase().includes(needle)))
+        .length
     : rows.length
   const pages = Math.max(1, Math.ceil(matching / PAGE_SIZE))
   const page = Math.min(wantedPage, pages)
@@ -162,7 +162,8 @@ export function DataTable<T extends RowData>(props: Props<T>) {
                 <tr key={group.id}>
                   {group.headers.map((header) => {
                     const sorted = header.column.getIsSorted()
-                    const Arrow = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown
+                    const Arrow =
+                      sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown
                     const meta = header.column.columnDef.meta as ColumnMeta | undefined
                     const sortable = header.column.getCanSort()
                     return (
@@ -172,7 +173,10 @@ export function DataTable<T extends RowData>(props: Props<T>) {
                         aria-sort={
                           sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined
                         }
-                        className={cn('text-quiet px-3 py-2 text-[13px] font-semibold', meta?.className)}
+                        className={cn(
+                          'text-quiet px-3 py-2 text-[13px] font-semibold',
+                          meta?.className,
+                        )}
                       >
                         {sortable ? (
                           <button

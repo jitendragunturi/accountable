@@ -52,7 +52,10 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
               <Check size={14} aria-hidden className="opacity-0 group-hover:opacity-100" />
             </button>
             <span>
-              <Link to={to} className="block leading-[1.3] font-semibold break-words hover:underline">
+              <Link
+                to={to}
+                className="block leading-[1.3] font-semibold break-words hover:underline"
+              >
                 {item.description}
               </Link>
               <span className="text-quiet text-[13.5px]">

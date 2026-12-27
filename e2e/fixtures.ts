@@ -1,22 +1,20 @@
 import { test as base, expect } from '@playwright/test'
 
-type Fixtures = {
-  // Patterns for console errors a test causes on purpose
-  allowedErrors: RegExp[]
+type Options = {
+  // Console errors a test causes on purpose. One pattern, as Playwright misreads a list of two
+  allowedError: RegExp | null
 }
 
-export const test = base.extend<Fixtures>({
-  allowedErrors: async ({}, use) => {
-    await use([])
-  },
-  page: async ({ page, allowedErrors }, use) => {
+export const test = base.extend<Options>({
+  allowedError: [null, { option: true }],
+  page: async ({ page, allowedError }, use) => {
     const errors: string[] = []
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text())
     })
     page.on('pageerror', (error) => errors.push(error.message))
     await use(page)
-    const unexpected = errors.filter((error) => !allowedErrors.some((pattern) => pattern.test(error)))
+    const unexpected = errors.filter((error) => !allowedError?.test(error))
     expect(unexpected, 'errors in the browser console').toEqual([])
   },
 })

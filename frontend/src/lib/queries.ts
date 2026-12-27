@@ -19,7 +19,8 @@ export const useOrganizations = () =>
 export const useContacts = () =>
   useQuery({ queryKey: ['contacts'], queryFn: () => api<Contact[]>('/contacts') })
 
-export const useDeals = () => useQuery({ queryKey: ['deals'], queryFn: () => api<Deal[]>('/deals') })
+export const useDeals = () =>
+  useQuery({ queryKey: ['deals'], queryFn: () => api<Deal[]>('/deals') })
 
 export const useOrganization = (id: number) =>
   useQuery({

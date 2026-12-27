@@ -1,10 +1,11 @@
 import { reset } from './app.ts'
+import { CARD } from './board.ts'
 import { expect, test } from './fixtures.ts'
 
 test.beforeEach(() => reset())
 
 test.describe('when loading fails', () => {
-  test.use({ allowedErrors: [/500/] })
+  test.use({ allowedError: /500/ })
 
   for (const [path, api, what] of [
     ['/', 'dashboard', 'the dashboard'],
@@ -59,7 +60,16 @@ test('everything comes from this computer', async ({ page, baseURL }) => {
     elsewhere.push(url)
     return route.abort()
   })
-  for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline', '/deals/1', '/contacts/1', '/organizations/1']) {
+  for (const path of [
+    '/',
+    '/organizations',
+    '/contacts',
+    '/deals',
+    '/pipeline',
+    '/deals/1',
+    '/contacts/1',
+    '/organizations/1',
+  ]) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
   }
@@ -102,7 +112,7 @@ test('a card reached with the Tab key shows a focus outline', async ({ page }) =
   await page.goto('/pipeline')
   await page.getByRole('button', { name: 'Add deal in New' }).focus()
   await page.keyboard.press('Tab')
-  const card = page.getByRole('region', { name: 'New', exact: true }).locator('article').first()
+  const card = page.getByRole('region', { name: 'New', exact: true }).locator(CARD).first()
   // The column that scrolls may take a Tab of its own first
   if (!(await card.evaluate((element) => element === document.activeElement))) {
     await page.keyboard.press('Tab')

@@ -66,7 +66,7 @@ class Api:
 @pytest.fixture
 def client(tmp_path):
     app = create_app(tmp_path / "test.db", sample_data=False)
-    yield TestClient(app)
+    yield TestClient(app, base_url="http://127.0.0.1")
     app.state.engine.dispose()
 
 

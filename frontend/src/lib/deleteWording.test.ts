@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest'
-import { activityDeletion, contactDeletion, dealDeletion, organizationDeletion } from './deleteWording'
+import {
+  activityDeletion,
+  contactDeletion,
+  dealDeletion,
+  organizationDeletion,
+} from './deleteWording'
 
 test('organization: many, one and none', () => {
   expect(organizationDeletion({ contact_count: 3, deal_count: 2 })).toEqual([

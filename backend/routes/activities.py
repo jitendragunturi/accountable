@@ -1,11 +1,11 @@
 from typing import Any
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, select, update
 
 from backend import clock
 from backend.errors import RuleError
-from backend.routes.common import Writing, check_link, fetch, to_json
+from backend.routes.common import Writing, check_link, fetch, insert_record, to_json
 from backend.schemas import ActivityChanges, ActivityNew
 from backend.tables import activities, contacts, deals, stage_changes
 
@@ -72,7 +72,7 @@ def add_activity(new: ActivityNew, conn: Connection = Writing):
     values = new.model_dump()
     values["happened_at"] = new.happened_at or clock.now_utc()
     values["done"] = new.done and new.follow_up_date is not None
-    activity_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    activity_id = insert_record(conn, activities, values)
     return one_activity(conn, activity_id)
 
 

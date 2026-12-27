@@ -4,7 +4,13 @@ import type { Deal } from './types'
 
 const today = '2026-12-23'
 const deal = (fields: Partial<Deal>) =>
-  ({ stage: 'New', probability: 33, close_date: '2027-02-01', expected_close_date: '2027-02-01', ...fields }) as Deal
+  ({
+    stage: 'New',
+    probability: 33,
+    close_date: '2027-02-01',
+    expected_close_date: '2027-02-01',
+    ...fields,
+  }) as Deal
 
 const pick = ({ stage, probability, close_date }: ReturnType<typeof startingFields>) => ({
   stage,

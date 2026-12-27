@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type DefaultValues, type FieldValues, type Path } from 'react-hook-form'
 import { toast } from 'sonner'
 import type { z } from 'zod'
-import { ApiError } from '@/lib/api'
+import { ApiError, type Problem } from '@/lib/api'
 import { useChange } from '@/lib/queries'
 
 type Options<T extends FieldValues> = {
@@ -17,10 +17,19 @@ type Options<T extends FieldValues> = {
   toBody?: (values: T) => unknown
 }
 
-/** Checks a form, saves it, and puts the server's messages beside their fields. */
+/** Checks a form, saves it, and shows the server's messages. */
 export function useRecordForm<T extends FieldValues>(options: Options<T>) {
   const change = useChange()
   const form = useForm<T>({ resolver: zodResolver(options.schema), defaultValues: options.values })
+
+  // Beside its field, or in a message of its own when the form has no such field
+  function showProblem({ field, message }: Problem) {
+    if (Object.hasOwn(options.values, field)) {
+      form.setError(field as Path<T>, { message }, { shouldFocus: true })
+    } else {
+      toast.error(message)
+    }
+  }
 
   const submit = form.handleSubmit(async (values) => {
     const body = options.toBody ? options.toBody(values) : values
@@ -32,9 +41,7 @@ export function useRecordForm<T extends FieldValues>(options: Options<T>) {
       )
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
-        for (const { field, message } of error.problems) {
-          form.setError(field as Path<T>, { message }, { shouldFocus: true })
-        }
+        error.problems.forEach(showProblem)
       } else {
         toast.error("Couldn't save. Try again")
       }

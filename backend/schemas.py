@@ -2,11 +2,12 @@
 
 import re
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, Field
 
 from backend import clock
+from backend.tables import LARGEST_ID
 
 # Used when a value is missing or of the wrong kind. Our own checks carry their own message.
 FIELD_MESSAGES = {
@@ -15,6 +16,7 @@ FIELD_MESSAGES = {
     "organization_id": "Choose an organization",
     "contact_id": "Choose a contact",
     "deal_id": "Choose a deal",
+    "before_id": "That card has moved. Try again",
     "status": "Choose Lead, Qualified or Customer",
     "stage": "Choose a stage",
     "type": "Choose Note, Call or Email",
@@ -61,7 +63,11 @@ def _website(value: str | None) -> str | None:
 
 
 def _not_in_future(value: datetime) -> datetime:
-    value = value.astimezone(UTC).replace(tzinfo=None)
+    try:
+        value = value.astimezone(UTC).replace(tzinfo=None)
+    except OverflowError:
+        # At either end of the calendar, changing time zone goes past it
+        raise ValueError("Enter a date and time") from None
     if value > clock.now_utc() + timedelta(minutes=1):
         raise ValueError("Enter a time that isn't in the future")
     return value
@@ -72,13 +78,16 @@ Description = _required("Enter a description")
 Text = Annotated[str | None, BeforeValidator(_blank_to_none)]
 Email = Annotated[Text, AfterValidator(_email)]
 Website = Annotated[Text, AfterValidator(_website)]
+RecordId = Annotated[int, Field(ge=1, le=LARGEST_ID)]
 Value = Annotated[int, Field(ge=0, le=1_000_000_000_000)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 OptionalDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
 PastMoment = Annotated[AwareDatetime, AfterValidator(_not_in_future)]
 
-# In the "Changes" models a field left out stays as it is. A default of None is not
-# checked, so sending null for a required field is still an error.
+# In the "Changes" models a field left out stays as it is. The default is never read or
+# checked, so it can stand in for any type, and sending null for a required field is still
+# an error.
+LEFT_OUT: Any = None
 
 
 class OrganizationNew(BaseModel):
@@ -89,7 +98,7 @@ class OrganizationNew(BaseModel):
 
 
 class OrganizationChanges(OrganizationNew):
-    name: Name = None
+    name: Name = LEFT_OUT
 
 
 class ContactNew(BaseModel):
@@ -97,42 +106,44 @@ class ContactNew(BaseModel):
     email: Email = None
     phone: Text = None
     job_title: Text = None
-    organization_id: int | None = None
+    organization_id: RecordId | None = None
     status: Status = "Lead"
 
 
 class ContactChanges(ContactNew):
-    name: Name = None
-    status: Status = None
+    name: Name = LEFT_OUT
+    status: Status = LEFT_OUT
 
 
 class DealNew(BaseModel):
     name: Name
-    organization_id: int
-    contact_id: int | None = None
+    organization_id: RecordId
+    contact_id: RecordId | None = None
     stage: Stage = "New"
     value: Value
     probability: Probability | None = None
     close_date: OptionalDate = None
 
 
-class DealChanges(DealNew):
-    name: Name = None
-    organization_id: int | None = None
-    stage: Stage = None
-    value: Value = None
-    probability: Probability = None
+class DealChanges(BaseModel):
+    name: Name = LEFT_OUT
+    organization_id: RecordId | None = None
+    contact_id: RecordId | None = None
+    stage: Stage = LEFT_OUT
+    value: Value = LEFT_OUT
+    probability: Probability = LEFT_OUT
+    close_date: OptionalDate = None
 
 
 class DealMove(BaseModel):
     stage: Stage
-    before_id: int | None
+    before_id: RecordId | None
 
 
 class ActivityNew(BaseModel):
     type: ActivityType
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: RecordId | None = None
+    deal_id: RecordId | None = None
     description: Description
     happened_at: PastMoment | None = None
     follow_up_date: OptionalDate = None
@@ -140,8 +151,8 @@ class ActivityNew(BaseModel):
 
 
 class ActivityChanges(BaseModel):
-    type: ActivityType = None
-    description: Description = None
-    happened_at: PastMoment = None
+    type: ActivityType = LEFT_OUT
+    description: Description = LEFT_OUT
+    happened_at: PastMoment = LEFT_OUT
     follow_up_date: OptionalDate = None
-    done: bool = None
+    done: bool = LEFT_OUT

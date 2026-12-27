@@ -37,7 +37,10 @@ test('adds a deal that is still there after a refresh', async ({ page }) => {
 
 test('is first sorted by close date, and sorts stage in pipeline order', async ({ page }) => {
   await page.goto('/deals')
-  await expect(page.getByRole('columnheader', { name: 'Close date' })).toHaveAttribute('aria-sort', 'ascending')
+  await expect(page.getByRole('columnheader', { name: 'Close date' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  )
   await expect(rows(page)).toHaveCount(50)
   const cells = await page.locator('tbody tr td:nth-child(7) .num').allTextContents()
   const times = cells.map((date) => Date.parse(date))

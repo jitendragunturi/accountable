@@ -43,7 +43,10 @@ function View({ contact }: { contact: ContactDetail }) {
                 [
                   'Email',
                   contact.email && (
-                    <a href={`mailto:${contact.email}`} className="text-cerulean-ink hover:underline">
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="text-cerulean-ink hover:underline"
+                    >
                       {contact.email}
                     </a>
                   ),

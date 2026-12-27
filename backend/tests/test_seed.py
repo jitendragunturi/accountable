@@ -18,7 +18,7 @@ def database(tmp_path, monkeypatch):
 
 def start(database) -> TestClient:
     """What a start of the app does with the database."""
-    return TestClient(create_app(database))
+    return TestClient(create_app(database), base_url="http://127.0.0.1")
 
 
 def counts(client) -> list[int]:

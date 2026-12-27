@@ -1,10 +1,10 @@
 from typing import Any
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, case, delete, func, insert, select, update
+from sqlalchemy import Connection, case, delete, func, select, update
 
 from backend import clock
-from backend.routes.common import Reading, Writing, fetch, to_json
+from backend.routes.common import Reading, Writing, fetch, insert_record, to_json
 from backend.routes.contacts import contact_rows
 from backend.routes.deals import deal_rows
 from backend.schemas import OrganizationChanges, OrganizationNew
@@ -69,8 +69,8 @@ def read_organization(organization_id: int, conn: Connection = Reading):
 
 @router.post("", status_code=201)
 def add_organization(new: OrganizationNew, conn: Connection = Writing):
-    result = conn.execute(insert(organizations).values(**new.model_dump()))
-    return one_organization(conn, result.inserted_primary_key[0])
+    organization_id = insert_record(conn, organizations, new.model_dump())
+    return one_organization(conn, organization_id)
 
 
 @router.patch("/{organization_id}")

@@ -23,5 +23,11 @@ export default defineConfig({
     // A stray `.only` would skip every other test and still pass
     allowOnly: false,
     setupFiles: ['./src/test-setup.ts'],
+    coverage: {
+      // Every source file counts, whether or not a test loads it
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/testing.tsx'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

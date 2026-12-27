@@ -1,11 +1,11 @@
 from typing import Any
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, delete, func, or_, select, update
 
 from backend import clock
 from backend.routes.activities import timeline_entries
-from backend.routes.common import Reading, Writing, check_link, fetch, to_json
+from backend.routes.common import Reading, Writing, check_link, fetch, insert_record, to_json
 from backend.routes.deals import OPEN_FOLLOW_UP, deal_rows
 from backend.schemas import ContactChanges, ContactNew
 from backend.tables import activities, contacts, deals, organizations, stage_changes
@@ -76,7 +76,7 @@ def contact_timeline(contact_id: int, conn: Connection = Reading):
 @router.post("", status_code=201)
 def add_contact(new: ContactNew, conn: Connection = Writing):
     check_link(conn, organizations, new.organization_id, "organization_id", "organization")
-    contact_id = conn.execute(insert(contacts).values(**new.model_dump())).inserted_primary_key[0]
+    contact_id = insert_record(conn, contacts, new.model_dump())
     return one_contact(conn, contact_id)
 
 
@@ -84,7 +84,9 @@ def add_contact(new: ContactNew, conn: Connection = Writing):
 def edit_contact(contact_id: int, changes: ContactChanges, conn: Connection = Writing):
     fetch(conn, contacts, contact_id, "contact")
     values = changes.model_dump(exclude_unset=True)
-    check_link(conn, organizations, values.get("organization_id"), "organization_id", "organization")
+    check_link(
+        conn, organizations, values.get("organization_id"), "organization_id", "organization"
+    )
     values["updated_at"] = clock.now_utc()
     conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**values))
     return one_contact(conn, contact_id)

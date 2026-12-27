@@ -134,7 +134,7 @@ Each section is a table with a button to add a record and 50 rows to a page. Sea
 
 - **Organization:** its details and notes, its contacts and its deals. Contacts and deals can be added here with the organization filled in.
 - **Contact:** their details, organization, deals and timeline. The email address opens the computer's mail program.
-- **Deal:** its details, organization, main contact and timeline. The stage can be changed here directly, and is saved as soon as another is chosen.
+- **Deal:** its details, organization, main contact and timeline. The stage can be changed here directly, from a menu that opens on the current stage. It is saved only when another is clicked, or chosen with Enter or Space, so looking through the stages by keyboard saves nothing, and keyboard focus stays on the control afterwards.
 
 Each page has Edit and Delete. A **timeline** lists activities and stage changes, newest first, with a form at the top to log an activity. An activity with a follow-up can be marked done or not done there, and any activity can be edited or deleted. A contact's timeline includes entries from the deals they're currently the main contact for, each labelled with a link to its deal.
 
@@ -151,7 +151,7 @@ Each page has Edit and Delete. A **timeline** lists activities and stage changes
 
 ## Behavior
 
-- Adding and editing open in a panel that slides in from the right, so the page stays in view. Problems are shown beside the field, in words that say how to fix them.
+- Adding and editing open in a panel that slides in from the right, so the page stays in view. Problems are shown beside the field, in words that say how to fix them. A problem with something the form doesn't show, such as logging an activity on a deal deleted elsewhere, is shown as a message at the bottom of the screen.
 - Closing a panel with unsaved changes asks first, including when leaving with the Back button.
 - In the deal form, choosing a stage fills in its probability, and today's date if Won or Lost, so the user can see and change them before saving. Choosing the deal's own stage again brings back what it had.
 - Saving, deleting and marking done show a short message at the bottom of the screen.
@@ -232,7 +232,7 @@ The Dashboard and Pipeline follow mockup B, Harbor (`docs/mockups/b-harbor.html`
 
 - **Speed:** with 1,000 each of organizations, contacts and deals, and 5,000 activities, pages show their data within 1 second, and searching, sorting and filtering respond within 200 milliseconds. Dragging stays smooth, with a pause of about 0.15 seconds after a drop.
 - **Offline:** fonts, icons and libraries are all served from the computer. Nothing is loaded from the internet.
-- **Private:** the app only accepts connections from the computer it runs on, as there's no sign-in.
+- **Private:** the app only accepts connections from the computer it runs on, as there's no sign-in. The backend also refuses, with 400, any host name but `127.0.0.1` and `localhost`, so a website that points its own name at this computer can't read or change data.
 - **Accessible:** everything works by keyboard with a visible focus outline, text meets a contrast of 4.5 to 1, color is never the only signal, and animation respects the computer's reduced-motion setting.
 - **Screens:** designed for 1440 by 900, and usable from 1280 wide. The current Chrome, Edge, Safari and Firefox.
 - **Errors:** the browser's console has no errors in normal use.
@@ -268,7 +268,7 @@ Both servers listen on `127.0.0.1` only. `data/` is created on first start and i
 | Tables | TanStack Table |
 | Charts | Recharts |
 | Drag and drop | `@hello-pangea/dnd`, made for boards like this one, with keyboard support built in |
-| Styling and controls | Tailwind CSS, Radix dialogs, shadcn/ui-style buttons and fields, native select boxes |
+| Styling and controls | Tailwind CSS, Radix dialogs and dropdown menu, shadcn/ui-style buttons and fields, native select boxes |
 | Short messages | Sonner |
 | Forms | React Hook Form with Zod |
 | Icons and fonts | Lucide, Fontsource |
@@ -307,7 +307,7 @@ JSON, under `/api`. Lists include the linked names and counts their screens need
 | `GET /dashboard` | Every figure on the dashboard |
 | `GET /health` | Says the backend is up |
 
-A missing record gives 404. A broken rule gives 422, with the field and a plain message. The stage rules live in one place in the backend (`backend/stages.py`), used by adding, editing and moving alike. The backend works out the dashboard's figures; the board works out its own totals from its cards, so they change at once.
+A missing record gives 404. A broken rule gives 422, with the field and a plain message. A record number that can't exist, however large, is treated like any missing record: 404 in an address, and 422 in a request body. The stage rules live in one place in the backend (`backend/stages.py`), used by adding, editing and moving alike. The backend works out the dashboard's figures; the board works out its own totals from its cards, so they change at once.
 
 ### Commands
 
@@ -315,6 +315,9 @@ A missing record gives 404. A broken rule gives 422, with the field and a plain 
 | --- | --- |
 | `npm run dev` | Installs anything missing, starts the backend and frontend, and prints the address to open. If a port is taken, it stops and says so |
 | `npm run seed` | Says how many records it will delete, asks for "yes", then resets to the sample data. `-- --empty` leaves no records, so a salesperson can start with their own, and `-- --yes` skips the question. It works while the app is running; refresh the page to see the result |
-| `npm test` | Installs anything missing, then runs the backend tests, the frontend type check and tests, and the end-to-end tests, on ports and a database of their own |
+| `npm test` | Installs anything missing, then runs the backend tests, the frontend type check and tests, and the end-to-end tests, on ports and a database of their own. Fails if unit test coverage of the backend or the frontend is under 80% |
+| `npm run check` | Checks formatting (Prettier, ruff), lint (ESLint, ruff, with a complexity of at most 15 per function), types (tsc, ty) and secrets (gitleaks), then runs the tests. Fails if anything does |
+| `npm run check:quick` | The same without the end-to-end tests |
+| `npm run format` | Fixes the formatting |
 
-Node.js and uv have to be installed already, and the first start needs the internet to download libraries. The end-to-end tests also need Google Chrome.
+Node.js and uv have to be installed already, and the first start needs the internet to download libraries. The end-to-end tests also need Google Chrome, and the checks need gitleaks.

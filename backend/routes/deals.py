@@ -6,7 +6,7 @@ from sqlalchemy import Connection, bindparam, case, delete, func, insert, select
 from backend import clock
 from backend.errors import RuleError
 from backend.routes.activities import timeline_entries
-from backend.routes.common import Reading, Writing, check_link, fetch, to_json
+from backend.routes.common import Reading, Writing, check_link, fetch, insert_record, to_json
 from backend.schemas import DealChanges, DealMove, DealNew
 from backend.stages import stage_fields
 from backend.tables import activities, contacts, deals, organizations, stage_changes
@@ -73,7 +73,9 @@ def renumber(conn: Connection, ids: list[int]) -> None:
     statement = (
         update(deals).where(deals.c.id == bindparam("deal")).values(position=bindparam("place"))
     )
-    conn.execute(statement, [{"deal": deal_id, "place": place} for place, deal_id in enumerate(ids)])
+    conn.execute(
+        statement, [{"deal": deal_id, "place": place} for place, deal_id in enumerate(ids)]
+    )
 
 
 def record_stage_change(conn: Connection, before: dict[str, Any], after: dict[str, Any]) -> None:
@@ -125,16 +127,8 @@ def add_deal(new: DealNew, conn: Connection = Writing):
     check_link(conn, contacts, new.contact_id, "contact_id", "contact")
     sent = new.model_dump(exclude_unset=True)
     values = stage_fields(None, new.stage, sent, clock.today())
-    deal_id = conn.execute(
-        insert(deals).values(
-            name=new.name,
-            organization_id=new.organization_id,
-            contact_id=new.contact_id,
-            value=new.value,
-            position=0,
-            **values,
-        )
-    ).inserted_primary_key[0]
+    entered = new.model_dump(include={"name", "organization_id", "contact_id", "value"})
+    deal_id = insert_record(conn, deals, {**entered, **values, "position": 0})
     # A new deal goes to the top of its column
     renumber(conn, [deal_id, *column_ids(conn, new.stage, without=deal_id)])
     if new.stage == "Won":
@@ -146,9 +140,9 @@ def add_deal(new: DealNew, conn: Connection = Writing):
 def edit_deal(deal_id: int, changes: DealChanges, conn: Connection = Writing):
     before = fetch(conn, deals, deal_id, "deal")
     sent = changes.model_dump(exclude_unset=True)
-    if "organization_id" in sent and sent["organization_id"] is None:
-        if before["organization_id"] is not None:
-            raise RuleError("organization_id", "Choose an organization")
+    organization_id = sent.get("organization_id", before["organization_id"])
+    if organization_id is None and before["organization_id"] is not None:
+        raise RuleError("organization_id", "Choose an organization")
     check_link(conn, organizations, sent.get("organization_id"), "organization_id", "organization")
     check_link(conn, contacts, sent.get("contact_id"), "contact_id", "contact")
 

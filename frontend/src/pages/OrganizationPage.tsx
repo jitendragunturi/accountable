@@ -72,7 +72,10 @@ function View({ organization }: { organization: OrganizationDetail }) {
                     className="border-hair grid gap-1 border-t py-2.5 first:border-t-0"
                   >
                     <span className="flex justify-between gap-3">
-                      <Link to={`/contacts/${contact.id}`} className="font-semibold hover:underline">
+                      <Link
+                        to={`/contacts/${contact.id}`}
+                        className="font-semibold hover:underline"
+                      >
                         {contact.name}
                       </Link>
                       <StatusLabel status={contact.status} />

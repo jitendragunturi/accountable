@@ -94,11 +94,7 @@ export function Organizations() {
   const columns = useMemo(() => buildColumns(setEditing, setDeleting), [])
 
   const industries = [...new Set((data ?? []).flatMap((o) => o.industry ?? []))].sort()
-  const add = (
-    <Button onClick={() => setEditing('new')}>
-      Add organization
-    </Button>
-  )
+  const add = <Button onClick={() => setEditing('new')}>Add organization</Button>
 
   return (
     <>

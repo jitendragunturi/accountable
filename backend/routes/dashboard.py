@@ -1,5 +1,6 @@
 """Every figure on the dashboard. The board works out its own totals."""
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/api/dashboard")
 RECENT = 10
 
 
-def _totals(rows: list[Any]) -> dict[str, int]:
+def _totals(rows: Sequence[Any]) -> dict[str, int]:
     weighted = sum(row.value * row.probability for row in rows)
     return {
         "count": len(rows),
@@ -33,8 +34,10 @@ def _last_12_months(today: date) -> list[str]:
     return [f"{index // 12}-{index % 12 + 1:02}" for index in range(this - 11, this + 1)]
 
 
-def _won_by_month(won: list[Any], today: date) -> list[dict[str, Any]]:
-    months = {month: {"month": month, "revenue": 0, "count": 0} for month in _last_12_months(today)}
+def _won_by_month(won: Sequence[Any], today: date) -> list[dict[str, Any]]:
+    months: dict[str, dict[str, Any]] = {
+        month: {"month": month, "revenue": 0, "count": 0} for month in _last_12_months(today)
+    }
     for row in won:
         month = months.get(f"{row.closed_on.year}-{row.closed_on.month:02}")
         if month:
@@ -43,7 +46,7 @@ def _won_by_month(won: list[Any], today: date) -> list[dict[str, Any]]:
     return list(months.values())
 
 
-def _funnel(rows: list[Any]) -> list[dict[str, Any]]:
+def _funnel(rows: Sequence[Any]) -> list[dict[str, Any]]:
     """A won deal counts at every stage; the rest up to the furthest open stage they reached."""
     won = [row for row in rows if row.stage == "Won"]
     levels = []

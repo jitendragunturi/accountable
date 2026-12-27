@@ -1,6 +1,8 @@
 import type { APIRequestContext } from '@playwright/test'
 import { reset } from './app.ts'
+import { CARD } from './board.ts'
 import { expect, test } from './fixtures.ts'
+import { chooseStage } from './stage.ts'
 
 test.beforeEach(() => reset())
 
@@ -14,14 +16,18 @@ test('every section shows sample data', async ({ page }) => {
   await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible()
   await expect(page.locator('.recharts-funnel-trapezoid')).toHaveCount(5)
   await expect(page.getByRole('region', { name: 'Open pipeline' }).getByRole('link')).toHaveCount(4)
-  await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('listitem')).toHaveCount(9)
-  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
+  await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('listitem')).toHaveCount(
+    9,
+  )
+  await expect(
+    page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem'),
+  ).toHaveCount(10)
   for (const path of ['organizations', 'contacts', 'deals']) {
     await page.goto(`/${path}`)
     await expect(page.locator('tbody tr').first()).toBeVisible()
   }
   await page.goto('/pipeline')
-  await expect(page.locator('article').first()).toBeVisible()
+  await expect(page.locator(CARD).first()).toBeVisible()
 })
 
 test('winning a deal changes the figures', async ({ page, request }) => {
@@ -33,7 +39,7 @@ test('winning a deal changes the figures', async ({ page, request }) => {
   await expect(month).toContainText(dollars(before.this_month.revenue))
 
   await page.goto(`/deals/${deal.id}`)
-  await page.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('Won')
+  await chooseStage(page, 'Won')
   await expect(page.getByText('Moved to Won')).toBeVisible()
   await page.getByRole('link', { name: 'Dashboard' }).click()
 
@@ -46,7 +52,9 @@ test('winning a deal changes the figures', async ({ page, request }) => {
 
 test('a new follow-up shows, can be marked done, and undone', async ({ page, request }) => {
   const deals = await (await request.get('/api/deals')).json()
-  const deal = deals.find((d: { contact_id: number; stage: string }) => d.contact_id && d.stage === 'New')
+  const deal = deals.find(
+    (d: { contact_id: number; stage: string }) => d.contact_id && d.stage === 'New',
+  )
   await page.goto(`/deals/${deal.id}`)
   const timeline = page.getByRole('region', { name: 'Timeline' })
   await timeline.getByLabel('Description').fill('Send the floor plan')
@@ -61,7 +69,9 @@ test('a new follow-up shows, can be marked done, and undone', async ({ page, req
   await expect(followUps.getByRole('listitem').first()).toContainText('Send the floor plan')
   await expect(item).toContainText('Overdue')
   await expect(item).toContainText(`${deal.contact_name}, ${deal.name}`)
-  await expect(page.getByRole('region', { name: 'Recent activity' })).toContainText('Send the floor plan')
+  await expect(page.getByRole('region', { name: 'Recent activity' })).toContainText(
+    'Send the floor plan',
+  )
 
   await item.getByRole('button', { name: 'Mark done: Send the floor plan' }).click()
   await expect(item).toHaveCount(0)
@@ -78,7 +88,10 @@ test('figures link to the records behind them', async ({ page }) => {
   await page.getByRole('link', { name: /Revenue won this month/ }).click()
   await expect(page.locator('tbody tr').first()).toContainText('Won')
   await page.goBack()
-  await page.getByRole('region', { name: 'Open pipeline' }).getByRole('link', { name: /Proposal/ }).click()
+  await page
+    .getByRole('region', { name: 'Open pipeline' })
+    .getByRole('link', { name: /Proposal/ })
+    .click()
   await expect(page).toHaveURL(/\/pipeline$/)
   await page.goBack()
   const first = page.getByRole('region', { name: 'Follow-ups' }).getByRole('listitem').first()

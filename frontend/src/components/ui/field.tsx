@@ -20,7 +20,11 @@ type FieldProps = {
   label: string
   error?: string
   hint?: string
-  children: (control: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode
+  children: (control: {
+    id: string
+    'aria-invalid': boolean
+    'aria-describedby'?: string
+  }) => ReactNode
 }
 
 /** A label, a control and, beside the field, how to fix what's wrong with it. */
@@ -32,7 +36,11 @@ export function Field({ label, error, hint, children }: FieldProps) {
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      {children({ id, 'aria-invalid': !!error, 'aria-describedby': note ? `${id}-note` : undefined })}
+      {children({
+        id,
+        'aria-invalid': !!error,
+        'aria-describedby': note ? `${id}-note` : undefined,
+      })}
       {note && (
         <p id={`${id}-note`} className={cn('text-[13px]', error ? 'text-alert' : 'text-quiet')}>
           {note}

@@ -20,7 +20,8 @@ function somethingMissing() {
   return ['.', 'frontend'].some((folder) => {
     const { dependencies = {}, devDependencies = {} } = readJson(join(root, folder, 'package.json'))
     return Object.entries({ ...dependencies, ...devDependencies }).some(
-      ([name, version]) => installedVersion(name, folder) !== version,
+      // An alias such as `npm:typescript@7.1.2` installs as version 7.1.2
+      ([name, version]) => installedVersion(name, folder) !== version.split('@').at(-1),
     )
   })
 }

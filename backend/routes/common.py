@@ -3,10 +3,11 @@ from datetime import date, datetime
 from typing import Any
 
 from fastapi import Depends, Request
-from sqlalchemy import Connection, Table, select
+from sqlalchemy import Connection, Table, insert, select
 
 from backend import db
 from backend.errors import NotFound, RuleError
+from backend.tables import LARGEST_ID
 
 
 def read_conn(request: Request) -> Iterator[Connection]:
@@ -25,13 +26,22 @@ Writing = Depends(write_conn, scope="function")
 
 
 def fetch(conn: Connection, table: Table, record_id: int, what: str) -> dict[str, Any]:
-    row = conn.execute(select(table).where(table.c.id == record_id)).mappings().first()
+    row = None
+    if 1 <= record_id <= LARGEST_ID:
+        row = conn.execute(select(table).where(table.c.id == record_id)).mappings().first()
     if row is None:
         raise NotFound(what)
     return dict(row)
 
 
-def check_link(conn: Connection, table: Table, record_id: int | None, field: str, what: str) -> None:
+def insert_record(conn: Connection, table: Table, values: dict[str, Any]) -> int:
+    """Adds a row and gives back its id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+
+def check_link(
+    conn: Connection, table: Table, record_id: int | None, field: str, what: str
+) -> None:
     """A link sent by the browser must point at a record that exists."""
     if record_id is None:
         return

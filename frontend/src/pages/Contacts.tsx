@@ -98,7 +98,11 @@ function StatusFilter({ contacts, chosen }: { contacts: Contact[]; chosen: Statu
   }
 
   return (
-    <div role="group" aria-label="Status" className="shadow-panel flex gap-1 rounded-xl bg-white p-1">
+    <div
+      role="group"
+      aria-label="Status"
+      className="shadow-panel flex gap-1 rounded-xl bg-white p-1"
+    >
       {[null, ...STATUSES].map((status) => (
         <button
           key={status ?? 'All'}
@@ -137,11 +141,7 @@ export function Contacts() {
     <>
       <PageHeader
         title="Contacts"
-        action={
-          <Button onClick={() => setEditing('new')}>
-            Add contact
-          </Button>
-        }
+        action={<Button onClick={() => setEditing('new')}>Add contact</Button>}
       />
       {!data ? (
         <Panel>

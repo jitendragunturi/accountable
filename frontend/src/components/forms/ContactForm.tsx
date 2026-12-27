@@ -21,6 +21,17 @@ export function ContactForm(props: Props) {
   return organizations.data && <ContactFields {...props} organizations={organizations.data} />
 }
 
+function startingValues(contact?: Contact, organizationId?: number): ContactValues {
+  return {
+    name: contact?.name ?? '',
+    email: contact?.email ?? '',
+    phone: contact?.phone ?? '',
+    job_title: contact?.job_title ?? '',
+    organization_id: String((contact ? contact.organization_id : organizationId) ?? ''),
+    status: contact?.status ?? 'Lead',
+  }
+}
+
 function ContactFields({
   contact,
   organizationId,
@@ -29,14 +40,7 @@ function ContactFields({
 }: Props & { organizations: Organization[] }) {
   const { form, panel } = useRecordForm<ContactValues>({
     schema: contactSchema,
-    values: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: String((contact ? contact.organization_id : organizationId) ?? ''),
-      status: contact?.status ?? 'Lead',
-    },
+    values: startingValues(contact, organizationId),
     toBody: (values) => ({
       ...values,
       organization_id: values.organization_id ? Number(values.organization_id) : null,

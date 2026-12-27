@@ -118,11 +118,7 @@ export function Deals() {
     <>
       <PageHeader
         title="Deals"
-        action={
-          <Button onClick={() => setEditing('new')}>
-            Add deal
-          </Button>
-        }
+        action={<Button onClick={() => setEditing('new')}>Add deal</Button>}
       />
       {!data ? (
         <Panel>

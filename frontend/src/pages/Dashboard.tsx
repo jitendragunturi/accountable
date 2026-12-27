@@ -38,7 +38,9 @@ function Headline({ data }: { data: Figures }) {
     >
       <div>
         <Link to={WON_DEALS} className="group block">
-          <span className="text-mist block text-sm leading-[22px] group-hover:underline">Revenue won this month</span>
+          <span className="text-mist block text-sm leading-[22px] group-hover:underline">
+            Revenue won this month
+          </span>
           <span className="num mt-2.5 mb-2 block text-[40px] leading-none font-semibold tracking-[-0.07em] min-[1400px]:text-[50px]">
             {money(data.this_month.revenue)}
           </span>
@@ -164,11 +166,7 @@ export function Dashboard() {
     <>
       <PageHeader
         title="Dashboard"
-        action={
-          <Button onClick={() => setAdding(true)}>
-            Add deal
-          </Button>
-        }
+        action={<Button onClick={() => setAdding(true)}>Add deal</Button>}
       />
       {!data ? (
         <Panel>

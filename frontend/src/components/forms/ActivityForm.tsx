@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import { useWatch } from 'react-hook-form'
 import { localDateTime } from '@/lib/format'
 import { activitySchema, type ActivityValues } from '@/lib/schemas'
 import type { ActivityEntry } from '@/lib/types'
 import { FormPanel } from '../FormPanel'
 import { Button } from '../ui/button'
-import { Field, Input, NativeSelect, Textarea } from '../ui/field'
+import {
+  DescriptionField,
+  DoneCheckbox,
+  FollowUpDateField,
+  TypeField,
+  WhenField,
+} from './ActivityFields'
 import { useRecordForm } from './useRecordForm'
 
 type Props = {
@@ -16,18 +21,21 @@ type Props = {
   onDone: () => void
 }
 
-/** Logging sits at the top of a timeline; editing opens in the side panel. */
-export function ActivityForm({ activity, link, onDone }: Props) {
+function startingValues(activity: ActivityEntry | undefined, startedAt: string): ActivityValues {
+  return {
+    type: activity?.type ?? 'Note',
+    description: activity?.description ?? '',
+    happened_at: startedAt,
+    follow_up_date: activity?.follow_up_date ?? '',
+    done: activity?.done ?? false,
+  }
+}
+
+function useActivityForm({ activity, link, onDone }: Props) {
   const [startedAt] = useState(() => localDateTime(activity ? new Date(activity.at) : new Date()))
-  const { form, panel } = useRecordForm<ActivityValues>({
+  return useRecordForm<ActivityValues>({
     schema: activitySchema,
-    values: {
-      type: activity?.type ?? 'Note',
-      description: activity?.description ?? '',
-      happened_at: startedAt,
-      follow_up_date: activity?.follow_up_date ?? '',
-      done: activity?.done ?? false,
-    },
+    values: startingValues(activity, startedAt),
     toBody: ({ happened_at, follow_up_date, ...values }) => ({
       ...values,
       ...link,
@@ -40,66 +48,31 @@ export function ActivityForm({ activity, link, onDone }: Props) {
     saved: activity ? 'Activity saved' : 'Activity logged',
     onDone,
   })
-  const { errors } = form.formState
-  const followUp = useWatch({ control: form.control, name: 'follow_up_date' })
+}
 
-  const type = (
-    <Field label="Type" error={errors.type?.message}>
-      {(control) => (
-        <NativeSelect {...control} {...form.register('type')}>
-          <option>Note</option>
-          <option>Call</option>
-          <option>Email</option>
-        </NativeSelect>
-      )}
-    </Field>
-  )
-  const description = (
-    <Field label="Description" error={errors.description?.message}>
-      {(control) => (
-        <Textarea {...control} className="min-h-16" {...form.register('description')} />
-      )}
-    </Field>
-  )
-  const when = (
-    <Field label="When" error={errors.happened_at?.message}>
-      {(control) => (
-        <Input {...control} type="datetime-local" className="num" {...form.register('happened_at')} />
-      )}
-    </Field>
-  )
-  const followUpDate = (
-    <Field label="Follow-up date" error={errors.follow_up_date?.message}>
-      {(control) => (
-        <Input {...control} type="date" className="num" {...form.register('follow_up_date')} />
-      )}
-    </Field>
-  )
+/** Logging sits at the top of a timeline; editing opens in the side panel. */
+export function ActivityForm(props: Props) {
+  const { form, panel } = useActivityForm(props)
 
-  if (activity) {
+  if (props.activity) {
     return (
-      <FormPanel title="Edit activity" submit="Save changes" onClose={onDone} {...panel}>
-        {type}
-        {description}
-        {when}
-        {followUpDate}
-        {followUp && (
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" className="accent-green-ink size-4" {...form.register('done')} />
-            Done
-          </label>
-        )}
+      <FormPanel title="Edit activity" submit="Save changes" onClose={props.onDone} {...panel}>
+        <TypeField form={form} />
+        <DescriptionField form={form} />
+        <WhenField form={form} />
+        <FollowUpDateField form={form} />
+        <DoneCheckbox form={form} />
       </FormPanel>
     )
   }
 
   return (
     <form noValidate onSubmit={panel.onSubmit} aria-label="Log an activity" className="grid gap-3">
-      {description}
+      <DescriptionField form={form} />
       <div className="grid grid-cols-[120px_1fr_1fr] items-start gap-3">
-        {type}
-        {when}
-        {followUpDate}
+        <TypeField form={form} />
+        <WhenField form={form} />
+        <FollowUpDateField form={form} />
       </div>
       <div className="flex justify-end">
         <Button type="submit" disabled={panel.busy}>

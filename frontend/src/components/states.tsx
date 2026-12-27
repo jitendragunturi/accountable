@@ -6,7 +6,9 @@ export const Panel = ({ children }: { children: ReactNode }) => (
 )
 
 const Message = ({ children }: { children: ReactNode }) => (
-  <div className="text-quiet grid justify-items-center gap-3 px-6 py-16 text-center">{children}</div>
+  <div className="text-quiet grid justify-items-center gap-3 px-6 py-16 text-center">
+    {children}
+  </div>
 )
 
 export const Loading = () => (

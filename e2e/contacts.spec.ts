@@ -51,14 +51,17 @@ test('filters by status, with counts, and keeps the filter', async ({ page, requ
   const customers = all.filter((c) => c.status === 'Customer').length
   await page.goto('/contacts')
   const filter = page.getByRole('group', { name: 'Status' })
-  await expect(filter.getByRole('button', { name: 'All 60' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(filter.getByRole('button', { name: 'All 60' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await filter.getByRole('button', { name: `Customer ${customers}` }).click()
   await expect(page.getByText(`of ${customers}`)).toBeVisible()
   await page.reload()
   await expect(rows(page)).toHaveCount(Math.min(customers, 50))
-  await expect(page.locator('tbody tr td:nth-child(6)').filter({ hasText: 'Customer' })).toHaveCount(
-    Math.min(customers, 50),
-  )
+  await expect(
+    page.locator('tbody tr td:nth-child(6)').filter({ hasText: 'Customer' }),
+  ).toHaveCount(Math.min(customers, 50))
 })
 
 test('edits and deletes a contact', async ({ page, request }) => {

@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -31,7 +31,7 @@ def create_db_engine(path: Path) -> Engine:
 
 
 @contextmanager
-def write(engine: Engine) -> Iterator[Connection]:
+def write(engine: Engine) -> Generator[Connection]:
     """One transaction for a change and everything that follows from it."""
     with engine.begin() as conn:
         # Writing first takes SQLite's write lock, so what is read next can't change underneath us

@@ -34,7 +34,8 @@ export function stopApp(app: ChildProcess): Promise<void> {
     if (app.exitCode !== null || app.signalCode !== null) return resolve()
     app.once('exit', () => resolve())
     // Windows has no signals to catch, so the whole process tree is ended
-    if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(app.pid), '/T', '/F'])
+    if (process.platform === 'win32')
+      execFileSync('taskkill', ['/pid', String(app.pid), '/T', '/F'])
     else app.kill('SIGTERM')
   })
 }

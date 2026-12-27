@@ -1,6 +1,7 @@
 // The spec's limits, with 1,000 each of organizations, contacts and deals and 5,000 activities
 import type { Page } from '@playwright/test'
 import { fillFullSize, reset } from './app.ts'
+import { CARD } from './board.ts'
 import { expect, test } from './fixtures.ts'
 
 test.beforeAll(() => fillFullSize())
@@ -11,7 +12,8 @@ const PAGES: [string, string][] = [
   ['/organizations', 'tbody tr'],
   ['/contacts', 'tbody tr'],
   ['/deals', 'tbody tr'],
-  ['/pipeline', 'article'],
+  // Only cards have these. CARD is slow enough to find that it would be timed too
+  ['/pipeline', 'h3'],
   ['/organizations/500', 'section[aria-label="Deals"] li'],
   ['/contacts/500', 'section[aria-label="Timeline"] form'],
   ['/deals/500', 'section[aria-label="Timeline"] form'],
@@ -67,8 +69,8 @@ for (const [path, column, typed] of [
 
 test('dragging stays smooth with 1,000 cards', async ({ page }) => {
   await page.goto('/pipeline')
-  await expect(page.locator('article')).toHaveCount(1000)
-  const box = (await page.locator('article').first().boundingBox())!
+  await expect(page.locator(CARD)).toHaveCount(1000)
+  const box = (await page.locator(CARD).first().boundingBox())!
   await page.mouse.move(box.x + 60, box.y + 40)
   await page.mouse.down()
   await page.mouse.move(box.x + 60, box.y + 55, { steps: 5 })

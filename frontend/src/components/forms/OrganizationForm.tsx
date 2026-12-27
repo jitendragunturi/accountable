@@ -13,16 +13,20 @@ type Props = {
   onClose: () => void
 }
 
+function startingValues(organization?: Organization): OrganizationValues {
+  return {
+    name: organization?.name ?? '',
+    website: organization?.website ?? '',
+    industry: organization?.industry ?? '',
+    notes: organization?.notes ?? '',
+  }
+}
+
 export function OrganizationForm({ organization, industries, onClose }: Props) {
   const listId = useId()
   const { form, panel } = useRecordForm<OrganizationValues>({
     schema: organizationSchema,
-    values: {
-      name: organization?.name ?? '',
-      website: organization?.website ?? '',
-      industry: organization?.industry ?? '',
-      notes: organization?.notes ?? '',
-    },
+    values: startingValues(organization),
     collection: '/organizations',
     id: organization?.id,
     saved: organization ? 'Organization saved' : 'Organization added',

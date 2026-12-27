@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import insert, select
 
@@ -11,6 +12,9 @@ from backend.routes import activities, contacts, dashboard, deals, organizations
 from backend.sample_data import add_sample_data
 from backend.schemas import FIELD_MESSAGES
 from backend.tables import app_state
+
+# There is no sign-in, so a website that points its own name at this computer must be refused
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 
 def _problem(field: str, message: str) -> dict[str, str]:
@@ -51,9 +55,10 @@ def create_app(database: Path | None = None, sample_data: bool = True) -> FastAP
     app.state.engine = db.create_db_engine(database or db.database_path())
     prepare(app.state.engine, sample_data)
 
-    app.add_exception_handler(RequestValidationError, _invalid)
-    app.add_exception_handler(RuleError, _broken_rule)
-    app.add_exception_handler(NotFound, _not_found)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+    app.exception_handler(RequestValidationError)(_invalid)
+    app.exception_handler(RuleError)(_broken_rule)
+    app.exception_handler(NotFound)(_not_found)
     for module in (organizations, contacts, deals, activities, dashboard):
         app.include_router(module.router)
 

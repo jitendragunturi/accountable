@@ -102,7 +102,11 @@ test('says when there is nothing yet', () => {
 })
 
 test('shows 50 rows to a page and keeps the view in the address', async () => {
-  const many = Array.from({ length: 120 }, (_, i) => ({ name: `Row ${i + 1}`, industry: null, count: i }))
+  const many = Array.from({ length: 120 }, (_, i) => ({
+    name: `Row ${i + 1}`,
+    industry: null,
+    count: i,
+  }))
   const router = show(many, '/?sort=count&dir=desc&page=2')
   expect(names()).toHaveLength(50)
   expect(names()[0]).toBe('Row 70')
